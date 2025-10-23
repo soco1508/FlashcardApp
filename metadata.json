@@ -1,0 +1,7 @@
+{
+  "name": "FlashcardApp",
+  "description": "An AI-powered flashcard application for studying English, inspired by Anki. Automatically generate definitions, example sentences, and audio pronunciations for your study cards using Gemini.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
