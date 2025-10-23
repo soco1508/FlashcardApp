@@ -142,7 +142,7 @@ const StudySession: React.FC<StudySessionProps> = ({
             setIsTransitioning(false); // This makes the new card content visible
           }, 500); // Matches the flip animation duration
         }
-      }, 1100); // Delay to show feedback message
+      }, 1200); // Delay to show feedback message
     },
     [currentCard, feedback, onUpdateCard, sessionQueue]
   );
