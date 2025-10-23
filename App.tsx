@@ -1,5 +1,6 @@
 
 
+
 import React, { useState, useCallback } from 'react';
 import { useDecks } from './hooks/useDecks';
 // FIX: Aliased ClassicTestConfig type to ClassicTestConfigType to resolve name collision with the component.
@@ -411,6 +412,8 @@ const App: React.FC = () => {
                         onDeleteDeck={handleDeleteDeck}
                         onDeleteDecks={handleDeleteDecks}
                         onStartImport={() => setIsImportModalOpen(true)}
+                        onMergeDecks={handleMergeDecks}
+                        onMoveDecksToFolder={handleMoveDecksToFolder}
                         onResetDeck={resetDeckProgress}
                         onReorderDecks={reorderDecks}
                     />

@@ -127,7 +127,12 @@ export const useDecks = () => {
     }, []);
 
     const mergeDecks = useCallback((deckIds: string[], newDeckName: string) => {
-        const newDeck: Deck = { id: crypto.randomUUID(), name: newDeckName, folderId: null };
+        // Find the folderId from the first deck being merged.
+        // This assumes that when merging, all selected decks share the same context (i.e., are in the same folder).
+        const firstDeckToMerge = decks.find(d => d.id === deckIds[0]);
+        const folderIdForNewDeck = firstDeckToMerge ? firstDeckToMerge.folderId : null;
+
+        const newDeck: Deck = { id: crypto.randomUUID(), name: newDeckName, folderId: folderIdForNewDeck };
         
         // Filter out old decks and add the new one
         setDecks(prev => [...prev.filter(d => !deckIds.includes(d.id)), newDeck]);
@@ -136,7 +141,7 @@ export const useDecks = () => {
         setCards(prev => prev.map(c => deckIds.includes(c.deckId) ? { ...c, deckId: newDeck.id } : c));
         
         return newDeck;
-    }, []);
+    }, [decks]);
 
     const resetDeckProgress = useCallback((deckId: string) => {
         setCards(prev => {

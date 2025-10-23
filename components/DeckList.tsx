@@ -1,5 +1,4 @@
 
-
 import React, { useState, useMemo } from 'react';
 import { Deck, Card, Folder } from '../types';
 import PlusIcon from './icons/PlusIcon';
@@ -15,6 +14,7 @@ import FolderItem from './FolderItem';
 import SwitchVerticalIcon from './icons/SwitchVerticalIcon';
 import FolderIcon from './icons/FolderIcon';
 import RefreshIcon from './icons/RefreshIcon';
+import RectangleStackIcon from './icons/RectangleStackIcon';
 
 type DeckListProps = {
   decks: Deck[];
@@ -35,6 +35,8 @@ type DeckListProps = {
   onDeleteDeck: (deckId: string) => void;
   onDeleteDecks: (deckIds: string[]) => void;
   onStartImport: () => void;
+  onMergeDecks: (deckIds: string[], newName: string) => void;
+  onMoveDecksToFolder: (deckIds: string[], folderId: string | null) => void;
   onResetDeck: (deckId: string) => void;
   onReorderDecks: (reorderedDecks: Deck[]) => void;
 };
@@ -94,86 +96,92 @@ const DeckItem: React.FC<{
             onDragLeave={onDragLeave}
             onDrop={onDrop}
             onClick={isSelectable ? onToggleSelect : undefined}
-            className={`bg-slate-800/80 rounded-lg p-4 flex items-center space-x-4 shadow-lg transition-all duration-300 relative
+            className={`bg-slate-800/80 rounded-lg p-4 shadow-lg transition-all duration-300 relative flex flex-col
                 ${isSelectable ? 'cursor-pointer hover:bg-slate-700/80' : 'hover:shadow-cyan-500/20 cursor-grab active:cursor-grabbing'}
                 ${isSelected ? 'ring-2 ring-cyan-500 bg-cyan-900/30' : ''}
                 ${isBeingDragged ? 'opacity-30' : ''}
             `}
         >
             {isDragOver && <div className="absolute top-0 left-0 right-0 h-1 bg-cyan-400 rounded-full animate-pulse" />}
-            {isSelectable && (
-                <input
-                    type="checkbox"
-                    checked={isSelected}
-                    onChange={onToggleSelect}
-                    onClick={(e) => e.stopPropagation()}
-                    className="w-6 h-6 rounded bg-slate-700 border-slate-600 text-cyan-500 focus:ring-cyan-600 flex-shrink-0"
-                />
-            )}
-            <div className="flex-1 min-w-0">
-                <button onClick={handleViewClick} className="text-left w-full group">
-                    <div className="flex items-center gap-3">
-                        <h3 className="text-xl font-bold text-cyan-400 group-hover:text-cyan-300 transition-colors truncate">{deck.name}</h3>
-                        {dueCount > 0 && (
-                            <span 
-                                className="flex items-center justify-center bg-cyan-500 text-slate-900 text-sm font-bold rounded-full h-7 w-7 animate-pulse flex-shrink-0"
-                                title={`${dueCount} cards due for review`}
-                            >
-                                {dueCount}
-                            </span>
-                        )}
+            
+            <div className="flex-1 min-w-0 w-full">
+                <div className="flex items-start">
+                    {isSelectable && (
+                        <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={onToggleSelect}
+                            onClick={(e) => e.stopPropagation()}
+                            className="w-6 h-6 rounded bg-slate-700 border-slate-600 text-cyan-500 focus:ring-cyan-600 flex-shrink-0 mr-4 mt-1"
+                        />
+                    )}
+                    <div className="flex-1 min-w-0">
+                        <button onClick={handleViewClick} className="text-left w-full group">
+                            <div className="flex items-center gap-3">
+                                <h3 className="text-xl font-bold text-cyan-400 group-hover:text-cyan-300 transition-colors break-words">{deck.name}</h3>
+                                {dueCount > 0 && (
+                                    <span 
+                                        className="flex items-center justify-center bg-cyan-500 text-slate-900 text-sm font-bold rounded-full h-7 w-7 animate-pulse flex-shrink-0"
+                                        title={`${dueCount} cards due for review`}
+                                    >
+                                        {dueCount}
+                                    </span>
+                                )}
+                            </div>
+                        </button>
+                        <p className="text-slate-400 mt-1">
+                            {dueCount > 0 ? <span className="text-cyan-400 font-semibold">{dueCount} due</span> : 'No cards due'} / {cardCount} total
+                        </p>
                     </div>
-                </button>
-                <p className="text-slate-400 mt-1">
-                    {dueCount > 0 ? <span className="text-cyan-400 font-semibold">{dueCount} due</span> : 'No cards due'} / {cardCount} total
-                </p>
+                </div>
             </div>
-            <div className="flex flex-wrap justify-end items-center gap-2">
-            <button
-                onClick={onAddCard}
-                className="px-4 py-2 bg-slate-700 text-white rounded-md hover:bg-slate-600 transition-colors flex items-center"
-            >
-                <PlusIcon className="w-5 h-5 mr-2" /> Add Card
-            </button>
-            <button
-                onClick={onStartSpelling}
-                disabled={!canSpell}
-                title={!canSpell ? "Add at least 1 card to practice spelling" : "Practice your spelling"}
-                className="px-4 py-2 bg-amber-600 text-white font-semibold rounded-md hover:bg-amber-500 transition-colors disabled:bg-slate-600 disabled:cursor-not-allowed"
-            >
-                Spell
-            </button>
-            <button
-                onClick={onStartPractice}
-                disabled={!canPractice}
-                title={!canPractice ? "Add at least 1 card to practice" : "Practice with exercises"}
-                className="px-4 py-2 bg-purple-600 text-white font-semibold rounded-md hover:bg-purple-500 transition-colors disabled:bg-slate-600 disabled:cursor-not-allowed"
-            >
-                Practice
-            </button>
-             <button
-                onClick={handleResetClick}
-                disabled={cardCount === 0}
-                title={cardCount === 0 ? "No cards to reset" : "Reset study progress"}
-                className="px-4 py-2 bg-orange-700 text-white font-semibold rounded-md hover:bg-orange-600 transition-colors disabled:bg-slate-600 disabled:cursor-not-allowed flex items-center"
-            >
-                <RefreshIcon className="w-5 h-5 mr-2" /> Reset
-            </button>
-            <button
-                onClick={onSelectDeck}
-                disabled={dueCount === 0}
-                className="px-4 py-2 bg-cyan-600 text-white font-semibold rounded-md hover:bg-cyan-500 transition-colors disabled:bg-slate-600 disabled:cursor-not-allowed"
-            >
-                Study Now
-            </button>
-            <button 
-                onClick={onDeleteDeck} 
-                title="Delete Deck"
-                aria-label={`Delete deck ${deck.name}`}
-                className="p-2 text-slate-400 rounded-full hover:bg-slate-700 hover:text-red-400 transition-colors"
-            >
-                <DeleteIcon className="w-6 h-6" />
-            </button>
+
+            <div className="w-full mt-4 pt-4 border-t border-slate-700/60 flex flex-wrap justify-end items-center gap-2">
+                <button
+                    onClick={onAddCard}
+                    className="px-4 py-2 bg-slate-700 text-white rounded-md hover:bg-slate-600 transition-colors flex items-center"
+                >
+                    <PlusIcon className="w-5 h-5 mr-2" /> Add Card
+                </button>
+                <button
+                    onClick={onStartSpelling}
+                    disabled={!canSpell}
+                    title={!canSpell ? "Add at least 1 card to practice spelling" : "Practice your spelling"}
+                    className="px-4 py-2 bg-amber-600 text-white font-semibold rounded-md hover:bg-amber-500 transition-colors disabled:bg-slate-600 disabled:cursor-not-allowed"
+                >
+                    Spell
+                </button>
+                <button
+                    onClick={onStartPractice}
+                    disabled={!canPractice}
+                    title={!canPractice ? "Add at least 1 card to practice" : "Practice with exercises"}
+                    className="px-4 py-2 bg-purple-600 text-white font-semibold rounded-md hover:bg-purple-500 transition-colors disabled:bg-slate-600 disabled:cursor-not-allowed"
+                >
+                    Practice
+                </button>
+                 <button
+                    onClick={handleResetClick}
+                    disabled={cardCount === 0}
+                    title={cardCount === 0 ? "No cards to reset" : "Reset study progress"}
+                    className="px-4 py-2 bg-orange-700 text-white font-semibold rounded-md hover:bg-orange-600 transition-colors disabled:bg-slate-600 disabled:cursor-not-allowed flex items-center"
+                >
+                    <RefreshIcon className="w-5 h-5 mr-2" /> Reset
+                </button>
+                <button
+                    onClick={onSelectDeck}
+                    disabled={dueCount === 0}
+                    className="px-4 py-2 bg-cyan-600 text-white font-semibold rounded-md hover:bg-cyan-500 transition-colors disabled:bg-slate-600 disabled:cursor-not-allowed"
+                >
+                    Study Now
+                </button>
+                <button 
+                    onClick={onDeleteDeck} 
+                    title="Delete Deck"
+                    aria-label={`Delete deck ${deck.name}`}
+                    className="p-2 text-slate-400 rounded-full hover:bg-slate-700 hover:text-red-400 transition-colors"
+                >
+                    <DeleteIcon className="w-6 h-6" />
+                </button>
             </div>
         </div>
     );
@@ -241,7 +249,7 @@ const CreateFolderForm: React.FC<{ onAddFolder: (name: string) => void, onCancel
 };
 
 
-const DeckList: React.FC<DeckListProps> = ({ decks, cards, folders, onAddDeck, onAddFolder, onRenameFolder, onDeleteFolder, onSelectDeck, onSelectFolder, onStartGlobalStudy, onAddCard, onStartPractice, onStartSpelling, onStartTest, onViewDeck, onDeleteDeck, onDeleteDecks, onStartImport, onResetDeck, onReorderDecks }) => {
+const DeckList: React.FC<DeckListProps> = ({ decks, cards, folders, onAddDeck, onAddFolder, onRenameFolder, onDeleteFolder, onSelectDeck, onSelectFolder, onStartGlobalStudy, onAddCard, onStartPractice, onStartSpelling, onStartTest, onViewDeck, onDeleteDeck, onDeleteDecks, onStartImport, onMergeDecks, onMoveDecksToFolder, onResetDeck, onReorderDecks }) => {
   const [showCreateDeckForm, setShowCreateDeckForm] = useState(false);
   const [showCreateFolderForm, setShowCreateFolderForm] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -253,6 +261,14 @@ const DeckList: React.FC<DeckListProps> = ({ decks, cards, folders, onAddDeck, o
   // Drag and Drop State
   const [draggedDeckId, setDraggedDeckId] = useState<string | null>(null);
   const [dragOverDeckId, setDragOverDeckId] = useState<string | null>(null);
+
+  // Selection Mode Actions State
+  const [isMoving, setIsMoving] = useState(false);
+  const [moveError, setMoveError] = useState('');
+  const [targetFolderId, setTargetFolderId] = useState<string>('');
+  const [isMerging, setIsMerging] = useState(false);
+  const [newDeckName, setNewDeckName] = useState('');
+  const [mergeError, setMergeError] = useState('');
 
 
   const countsByDeck = useMemo(() => {
@@ -345,6 +361,11 @@ const DeckList: React.FC<DeckListProps> = ({ decks, cards, folders, onAddDeck, o
     setIsSelectionMode(false);
     setSelectedDeckIds(new Set());
     setSelectedFolderIds(new Set());
+    setIsMoving(false);
+    setMoveError('');
+    setIsMerging(false);
+    setMergeError('');
+    setNewDeckName('');
   };
 
   const handleBulkDelete = () => {
@@ -503,6 +524,66 @@ const DeckList: React.FC<DeckListProps> = ({ decks, cards, folders, onAddDeck, o
 
   const totalSelectedCount = selectedDeckIds.size + selectedFolderIds.size;
 
+  const canMove = useMemo(() => {
+    if (selectedFolderIds.size > 0 || selectedDeckIds.size === 0) {
+        return false;
+    }
+    // Check if all selected decks are ungrouped
+    const selectedDecks = decks.filter(d => selectedDeckIds.has(d.id));
+    return selectedDecks.every(d => !d.folderId);
+  }, [selectedDeckIds, selectedFolderIds, decks]);
+
+  const canMerge = useMemo(() => {
+    if (selectedFolderIds.size > 0 || selectedDeckIds.size < 2) {
+        return false;
+    }
+    // Check if all selected decks are ungrouped
+    const selectedDecks = decks.filter(d => selectedDeckIds.has(d.id));
+    return selectedDecks.every(d => !d.folderId);
+  }, [selectedDeckIds, selectedFolderIds, decks]);
+
+  const handleStartMove = () => {
+    setMoveError('');
+    if (!canMove) return;
+    setIsMoving(true);
+    setIsMerging(false);
+    // Pre-select the first folder if one exists
+    if (folders.length > 0) {
+        setTargetFolderId(folders[0].id);
+    } else {
+        setTargetFolderId(''); // No folders to move to
+    }
+  };
+
+  const handleConfirmMove = (e: React.FormEvent) => {
+    e.preventDefault();
+    setMoveError('');
+    if (!targetFolderId) {
+        setMoveError('Please select a destination folder.');
+        return;
+    }
+    onMoveDecksToFolder(Array.from(selectedDeckIds), targetFolderId);
+    handleCancelSelection();
+  };
+  
+  const handleStartMerge = () => {
+    setMergeError('');
+    if (!canMerge) return;
+    setIsMerging(true);
+    setIsMoving(false);
+  };
+
+  const handleConfirmMerge = (e: React.FormEvent) => {
+    e.preventDefault();
+    setMergeError('');
+    if (!newDeckName.trim()) {
+        setMergeError('Please enter a name for the new merged deck.');
+        return;
+    }
+    onMergeDecks(Array.from(selectedDeckIds), newDeckName.trim());
+    handleCancelSelection();
+  };
+
   return (
     <div className="max-w-4xl mx-auto p-4 md:p-8 space-y-6">
       <div className="flex justify-between items-center flex-wrap gap-4">
@@ -563,16 +644,65 @@ const DeckList: React.FC<DeckListProps> = ({ decks, cards, folders, onAddDeck, o
       )}
 
       {isSelectionMode && (
-        <div className="bg-slate-800 p-3 rounded-lg border border-slate-700 shadow-lg">
+        <div className="bg-slate-800 p-3 rounded-lg border border-slate-700 shadow-lg space-y-3">
             <div className="flex justify-between items-center">
                  <span className="font-semibold text-slate-300">{totalSelectedCount} selected</span>
                  <div className="flex items-center gap-2">
                      <button onClick={handleBulkDelete} disabled={totalSelectedCount < 1} className="px-4 py-2 bg-red-800 text-white rounded-md hover:bg-red-700 font-semibold disabled:bg-slate-600 disabled:cursor-not-allowed flex items-center">
                          <DeleteIcon className="w-5 h-5 mr-2" /> Delete
                      </button>
+                     <button onClick={handleStartMerge} disabled={!canMerge} title={!canMerge ? "Select at least 2 decks that are not in a folder to merge." : "Merge selected decks"} className="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-500 font-semibold disabled:bg-slate-600 disabled:cursor-not-allowed flex items-center">
+                         <RectangleStackIcon className="w-5 h-5 mr-2" /> Merge
+                     </button>
+                      <button onClick={handleStartMove} disabled={!canMove} title={!canMove ? "You can only move decks that are not in a folder. Please deselect folders or decks that are already in one." : "Move selected decks"} className="px-4 py-2 bg-teal-600 text-white rounded-md hover:bg-teal-500 font-semibold disabled:bg-slate-600 disabled:cursor-not-allowed flex items-center">
+                         <SwitchVerticalIcon className="w-5 h-5 mr-2" /> Move
+                     </button>
                      <button onClick={handleCancelSelection} className="px-4 py-2 bg-slate-600 rounded-md hover:bg-slate-500 font-semibold">Cancel</button>
                  </div>
             </div>
+             {isMerging && (
+                <form onSubmit={handleConfirmMerge} className="bg-slate-900/50 p-4 rounded-md space-y-3">
+                    <h4 className="font-semibold">Name for merged deck</h4>
+                    <input
+                        type="text"
+                        value={newDeckName}
+                        onChange={(e) => setNewDeckName(e.target.value)}
+                        placeholder="e.g., 'All Vocabulary'"
+                        className="w-full bg-slate-700 p-2 rounded-md border border-slate-600 focus:ring-2 focus:ring-cyan-500 focus:outline-none"
+                        autoFocus
+                    />
+                    {mergeError && <p className="text-sm text-red-400">{mergeError}</p>}
+                    <div className="flex justify-end gap-2">
+                        <button type="button" onClick={() => setIsMerging(false)} className="px-4 py-2 bg-slate-600 rounded-md hover:bg-slate-500">Back</button>
+                        <button type="submit" className="px-4 py-2 bg-cyan-600 rounded-md hover:bg-cyan-500">Confirm Merge</button>
+                    </div>
+                </form>
+            )}
+            {isMoving && (
+                <form onSubmit={handleConfirmMove} className="bg-slate-900/50 p-4 rounded-md space-y-3">
+                    <h4 className="font-semibold">Move selected deck(s) to folder</h4>
+                    {folders.length > 0 ? (
+                        <>
+                            <select 
+                                value={targetFolderId} 
+                                onChange={e => setTargetFolderId(e.target.value)}
+                                className="w-full bg-slate-700 p-2 rounded-md border border-slate-600 focus:ring-2 focus:ring-cyan-500 focus:outline-none"
+                            >
+                                {folders.map(f => (
+                                    <option key={f.id} value={f.id}>{f.name}</option>
+                                ))}
+                            </select>
+                            {moveError && <p className="text-sm text-red-400">{moveError}</p>}
+                            <div className="flex justify-end gap-2">
+                                <button type="button" onClick={() => setIsMoving(false)} className="px-4 py-2 bg-slate-600 rounded-md hover:bg-slate-500">Back</button>
+                                <button type="submit" className="px-4 py-2 bg-cyan-600 rounded-md hover:bg-cyan-500">Confirm Move</button>
+                            </div>
+                        </>
+                    ) : (
+                        <p className="text-slate-400 text-center py-4">No folders available to move decks into. Create a folder first.</p>
+                    )}
+                </form>
+            )}
         </div>
       )}
 

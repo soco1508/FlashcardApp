@@ -1,11 +1,11 @@
 
 import React, { useState, useMemo } from 'react';
-import { Deck, Card, ClassicTestConfig } from '../types';
+import { Deck, Card, ClassicTestConfig as ClassicTestConfigType } from '../types';
 
 type ClassicTestConfigProps = {
     decks: Deck[];
     cards: Card[];
-    onStartTest: (config: ClassicTestConfig) => void;
+    onStartTest: (config: ClassicTestConfigType) => void;
     onCancel: () => void;
 };
 
@@ -14,7 +14,7 @@ const QUESTION_TYPES: { id: ('mcq' | 'short_answer'), label: string }[] = [
     { id: 'short_answer', label: 'Written' },
 ];
 
-const ClassicTestConfig1: React.FC<ClassicTestConfigProps> = ({ decks, cards, onStartTest, onCancel }) => {
+const ClassicTestConfig: React.FC<ClassicTestConfigProps> = ({ decks, cards, onStartTest, onCancel }) => {
     const [selectedDeckIds, setSelectedDeckIds] = useState<string[]>(decks.map(d => d.id));
     const [questionCount, setQuestionCount] = useState<number>(10);
     const [questionTypes, setQuestionTypes] = useState<('mcq' | 'short_answer')[]>(['mcq', 'short_answer']);
@@ -165,4 +165,4 @@ const ClassicTestConfig1: React.FC<ClassicTestConfigProps> = ({ decks, cards, on
     );
 };
 
-export default ClassicTestConfig1;
+export default ClassicTestConfig;

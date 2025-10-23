@@ -1,5 +1,4 @@
 
-
 import React, { useState, useMemo } from 'react';
 import { Deck, Card, Folder } from '../types';
 import PlusIcon from './icons/PlusIcon';
@@ -11,6 +10,7 @@ import NoResultsIcon from './icons/NoResultsIcon';
 import ImportIcon from './icons/ImportIcon';
 import RefreshIcon from './icons/RefreshIcon';
 import SwitchVerticalIcon from './icons/SwitchVerticalIcon';
+import RectangleStackIcon from './icons/RectangleStackIcon';
 
 type FolderDetailProps = {
   folder: Folder;
@@ -67,84 +67,89 @@ const DeckItem: React.FC<{
     return (
         <div 
             onClick={isSelectable ? onToggleSelect : undefined}
-            className={`bg-slate-800/80 rounded-lg p-4 flex items-center space-x-4 shadow-lg transition-all duration-300
+            className={`bg-slate-800/80 rounded-lg p-4 shadow-lg transition-all duration-300 flex flex-col
                 ${isSelectable ? 'cursor-pointer hover:bg-slate-700/80' : 'hover:shadow-cyan-500/20'}
                 ${isSelected ? 'ring-2 ring-cyan-500 bg-cyan-900/30' : ''}
             `}
         >
-            {isSelectable && (
-                <input
-                    type="checkbox"
-                    checked={isSelected}
-                    onChange={onToggleSelect}
-                    onClick={(e) => e.stopPropagation()}
-                    className="w-6 h-6 rounded bg-slate-700 border-slate-600 text-cyan-500 focus:ring-cyan-600 flex-shrink-0"
-                />
-            )}
-            <div className="flex-1 min-w-0">
-                <button onClick={handleViewClick} className="text-left w-full group">
-                    <div className="flex items-center gap-3">
-                        <h3 className="text-xl font-bold text-cyan-400 group-hover:text-cyan-300 transition-colors truncate">{deck.name}</h3>
-                        {dueCount > 0 && (
-                            <span 
-                                className="flex items-center justify-center bg-cyan-500 text-slate-900 text-sm font-bold rounded-full h-7 w-7 animate-pulse flex-shrink-0"
-                                title={`${dueCount} cards due for review`}
-                            >
-                                {dueCount}
-                            </span>
-                        )}
+             <div className="flex-1 min-w-0 w-full">
+                <div className="flex items-start">
+                    {isSelectable && (
+                        <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={onToggleSelect}
+                            onClick={(e) => e.stopPropagation()}
+                            className="w-6 h-6 rounded bg-slate-700 border-slate-600 text-cyan-500 focus:ring-cyan-600 flex-shrink-0 mr-4 mt-1"
+                        />
+                    )}
+                    <div className="flex-1 min-w-0">
+                        <button onClick={handleViewClick} className="text-left w-full group">
+                            <div className="flex items-center gap-3">
+                                <h3 className="text-xl font-bold text-cyan-400 group-hover:text-cyan-300 transition-colors break-words">{deck.name}</h3>
+                                {dueCount > 0 && (
+                                    <span 
+                                        className="flex items-center justify-center bg-cyan-500 text-slate-900 text-sm font-bold rounded-full h-7 w-7 animate-pulse flex-shrink-0"
+                                        title={`${dueCount} cards due for review`}
+                                    >
+                                        {dueCount}
+                                    </span>
+                                )}
+                            </div>
+                        </button>
+                        <p className="text-slate-400 mt-1">
+                            {dueCount > 0 ? <span className="text-cyan-400 font-semibold">{dueCount} due</span> : 'No cards due'} / {cardCount} total
+                        </p>
                     </div>
-                </button>
-                <p className="text-slate-400 mt-1">
-                    {dueCount > 0 ? <span className="text-cyan-400 font-semibold">{dueCount} due</span> : 'No cards due'} / {cardCount} total
-                </p>
+                </div>
             </div>
-            <div className="flex flex-wrap justify-end items-center gap-2">
-            <button
-                onClick={(e) => { e.stopPropagation(); onAddCard(); }}
-                className="px-4 py-2 bg-slate-700 text-white rounded-md hover:bg-slate-600 transition-colors flex items-center"
-            >
-                <PlusIcon className="w-5 h-5 mr-2" /> Add Card
-            </button>
-            <button
-                onClick={(e) => { e.stopPropagation(); onStartSpelling(); }}
-                disabled={!canSpell}
-                title={!canSpell ? "Add at least 1 card to practice spelling" : "Practice your spelling"}
-                className="px-4 py-2 bg-amber-600 text-white font-semibold rounded-md hover:bg-amber-500 transition-colors disabled:bg-slate-600 disabled:cursor-not-allowed"
-            >
-                Spell
-            </button>
-            <button
-                onClick={(e) => { e.stopPropagation(); onStartPractice(); }}
-                disabled={!canPractice}
-                title={!canPractice ? "Add at least 1 card to practice" : "Practice with exercises"}
-                className="px-4 py-2 bg-purple-600 text-white font-semibold rounded-md hover:bg-purple-500 transition-colors disabled:bg-slate-600 disabled:cursor-not-allowed"
-            >
-                Practice
-            </button>
-            <button
-                onClick={handleResetClick}
-                disabled={cardCount === 0}
-                title={cardCount === 0 ? "No cards to reset" : "Reset study progress"}
-                className="px-4 py-2 bg-orange-700 text-white font-semibold rounded-md hover:bg-orange-600 transition-colors disabled:bg-slate-600 disabled:cursor-not-allowed flex items-center"
-            >
-                <RefreshIcon className="w-5 h-5 mr-2" /> Reset
-            </button>
-            <button
-                onClick={(e) => { e.stopPropagation(); onSelectDeck(); }}
-                disabled={dueCount === 0}
-                className="px-4 py-2 bg-cyan-600 text-white font-semibold rounded-md hover:bg-cyan-500 transition-colors disabled:bg-slate-600 disabled:cursor-not-allowed"
-            >
-                Study Now
-            </button>
-            <button 
-                onClick={(e) => { e.stopPropagation(); onDeleteDeck(); }}
-                title="Delete Deck"
-                aria-label={`Delete deck ${deck.name}`}
-                className="p-2 text-slate-400 rounded-full hover:bg-slate-700 hover:text-red-400 transition-colors"
-            >
-                <DeleteIcon className="w-6 h-6" />
-            </button>
+
+            <div className="w-full mt-4 pt-4 border-t border-slate-700/60 flex flex-wrap justify-end items-center gap-2">
+                <button
+                    onClick={(e) => { e.stopPropagation(); onAddCard(); }}
+                    className="px-4 py-2 bg-slate-700 text-white rounded-md hover:bg-slate-600 transition-colors flex items-center"
+                >
+                    <PlusIcon className="w-5 h-5 mr-2" /> Add Card
+                </button>
+                <button
+                    onClick={(e) => { e.stopPropagation(); onStartSpelling(); }}
+                    disabled={!canSpell}
+                    title={!canSpell ? "Add at least 1 card to practice spelling" : "Practice your spelling"}
+                    className="px-4 py-2 bg-amber-600 text-white font-semibold rounded-md hover:bg-amber-500 transition-colors disabled:bg-slate-600 disabled:cursor-not-allowed"
+                >
+                    Spell
+                </button>
+                <button
+                    onClick={(e) => { e.stopPropagation(); onStartPractice(); }}
+                    disabled={!canPractice}
+                    title={!canPractice ? "Add at least 1 card to practice" : "Practice with exercises"}
+                    className="px-4 py-2 bg-purple-600 text-white font-semibold rounded-md hover:bg-purple-500 transition-colors disabled:bg-slate-600 disabled:cursor-not-allowed"
+                >
+                    Practice
+                </button>
+                <button
+                    onClick={handleResetClick}
+                    disabled={cardCount === 0}
+                    title={cardCount === 0 ? "No cards to reset" : "Reset study progress"}
+                    className="px-4 py-2 bg-orange-700 text-white font-semibold rounded-md hover:bg-orange-600 transition-colors disabled:bg-slate-600 disabled:cursor-not-allowed flex items-center"
+                >
+                    <RefreshIcon className="w-5 h-5 mr-2" /> Reset
+                </button>
+                <button
+                    onClick={(e) => { e.stopPropagation(); onSelectDeck(); }}
+                    disabled={dueCount === 0}
+                    className="px-4 py-2 bg-cyan-600 text-white font-semibold rounded-md hover:bg-cyan-500 transition-colors disabled:bg-slate-600 disabled:cursor-not-allowed"
+                >
+                    Study Now
+                </button>
+                <button 
+                    onClick={(e) => { e.stopPropagation(); onDeleteDeck(); }}
+                    title="Delete Deck"
+                    aria-label={`Delete deck ${deck.name}`}
+                    className="p-2 text-slate-400 rounded-full hover:bg-slate-700 hover:text-red-400 transition-colors"
+                >
+                    <DeleteIcon className="w-6 h-6" />
+                </button>
             </div>
         </div>
     );
@@ -321,27 +326,31 @@ const FolderDetail: React.FC<FolderDetailProps> = (props) => {
 
     return (
         <div className="max-w-4xl mx-auto p-4 md:p-8 space-y-6">
-            <div className="flex justify-between items-center flex-wrap gap-4">
-                <div>
-                     <button onClick={onBack} className="text-sm text-cyan-400 hover:text-cyan-300 mb-1">
+            <div className="space-y-4">
+                {/* Title Row */}
+                <div className="flex-1 min-w-0">
+                    <button onClick={onBack} className="text-sm text-cyan-400 hover:text-cyan-300 mb-1">
                         &larr; Back to All Decks
                     </button>
-                    <h1 className="text-4xl font-bold tracking-tight text-amber-400">{folder.name}</h1>
+                    <h1 className="text-4xl font-bold tracking-tight text-amber-400 break-words">{folder.name}</h1>
                 </div>
-                <div className="flex gap-2 flex-wrap">
-                    {!isSelectionMode && (
-                        <>
-                            <button onClick={onStartImport} className="px-4 py-2 bg-purple-600 rounded-md hover:bg-purple-500 flex items-center font-semibold">
-                                <ImportIcon className="w-6 h-6 mr-2" /> Import
-                            </button>
-                             <button onClick={() => setShowCreateDeckForm(!showCreateDeckForm)} className="px-4 py-2 bg-cyan-600 rounded-md hover:bg-cyan-500 flex items-center font-semibold">
-                                <PlusIcon className="w-6 h-6 mr-2" /> {showCreateDeckForm ? 'Cancel' : 'New Deck'}
-                            </button>
-                             <button onClick={() => setIsSelectionMode(true)} disabled={decksInFolder.length === 0} className="px-4 py-2 bg-slate-700 rounded-md hover:bg-slate-600 font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
-                                Select
-                            </button>
-                        </>
-                    )}
+                {/* Buttons Row */}
+                <div className="flex justify-end">
+                    <div className="flex gap-2 flex-wrap">
+                        {!isSelectionMode && (
+                            <>
+                                <button onClick={onStartImport} className="px-4 py-2 bg-purple-600 rounded-md hover:bg-purple-500 flex items-center font-semibold">
+                                    <ImportIcon className="w-6 h-6 mr-2" /> Import
+                                </button>
+                                <button onClick={() => setShowCreateDeckForm(!showCreateDeckForm)} className="px-4 py-2 bg-cyan-600 rounded-md hover:bg-cyan-500 flex items-center font-semibold">
+                                    <PlusIcon className="w-6 h-6 mr-2" /> {showCreateDeckForm ? 'Cancel' : 'New Deck'}
+                                </button>
+                                <button onClick={() => setIsSelectionMode(true)} disabled={decksInFolder.length === 0} className="px-4 py-2 bg-slate-700 rounded-md hover:bg-slate-600 font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
+                                    Select
+                                </button>
+                            </>
+                        )}
+                    </div>
                 </div>
             </div>
 
@@ -358,8 +367,8 @@ const FolderDetail: React.FC<FolderDetailProps> = (props) => {
                             <button onClick={handleStartMove} disabled={selectedDeckIds.size < 1} className="px-4 py-2 bg-teal-600 text-white rounded-md hover:bg-teal-500 font-semibold disabled:bg-slate-600 disabled:cursor-not-allowed flex items-center">
                                 <SwitchVerticalIcon className="w-5 h-5 mr-2" /> Move
                             </button>
-                            <button onClick={handleStartMerge} disabled={selectedDeckIds.size < 2} className="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-500 font-semibold disabled:bg-slate-600 disabled:cursor-not-allowed">
-                                Merge
+                            <button onClick={handleStartMerge} disabled={selectedDeckIds.size < 2} className="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-500 font-semibold disabled:bg-slate-600 disabled:cursor-not-allowed flex items-center">
+                                <RectangleStackIcon className="w-5 h-5 mr-2" /> Merge
                             </button>
                             <button onClick={handleCancelSelection} className="px-4 py-2 bg-slate-600 rounded-md hover:bg-slate-500 font-semibold">Cancel</button>
                         </div>
