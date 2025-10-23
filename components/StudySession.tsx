@@ -96,37 +96,42 @@ const StudySession: React.FC<StudySessionProps> = ({ deck, cardsToStudy, onUpdat
     setFeedback(rating); // Trigger visual feedback
 
     const updates = calculateNextReview(currentCard, rating);
-    const updatedCard = { ...currentCard, ...updates }; // Create the updated card object once.
+    const updatedCard = { ...currentCard, ...updates };
     const message = formatIntervalForFeedback(updates.interval!, rating);
     setFeedbackMessage(message);
     
-    // Apply SRS logic with the new, updated card object.
     onUpdateCard(updatedCard);
 
-    // After a delay, transition to the next card
-    setTimeout(() => {
-        // Start the transition: hide content and flip card back to front
-        setIsTransitioning(true);
-        setShowAnswer(false);
+    const isLastCard = sessionQueue.length === 1 && rating !== 'again';
 
-        // After the flip animation duration, update the card content
-        // and make it visible again.
-        setTimeout(() => {
-            if (rating === 'again') {
-                // Move the *updated* card to the back of the queue to see again soon.
-                // This ensures that if it's reviewed again, its state is not stale.
-                setSessionQueue(prev => [...prev.slice(1), updatedCard]);
-            } else {
-                setSessionQueue(prev => prev.slice(1));
-            }
-            
-            // Reset state for the new card
-            setFeedback(null);
-            setFeedbackMessage(null);
-            setIsTransitioning(false); // This makes the new card content visible
-        }, 700); // Matches the 700ms flip animation duration
-    }, 1500);
-  }, [currentCard, feedback, onUpdateCard]);
+    // After a delay, transition to the next card or the finish screen
+    setTimeout(() => {
+        if (isLastCard) {
+            // It's the last card, so just update the queue to show the finish screen.
+            // No need for the flip animation.
+            setSessionQueue(prev => prev.slice(1));
+        } else {
+            // Start the transition for the next card: hide content and flip card back to front
+            setIsTransitioning(true);
+            setShowAnswer(false);
+
+            // After the flip animation, update the card content and make it visible again.
+            setTimeout(() => {
+                if (rating === 'again') {
+                    // Move the *updated* card to the back of the queue to see again soon.
+                    setSessionQueue(prev => [...prev.slice(1), updatedCard]);
+                } else {
+                    setSessionQueue(prev => prev.slice(1));
+                }
+                
+                // Reset state for the new card
+                setFeedback(null);
+                setFeedbackMessage(null);
+                setIsTransitioning(false); // This makes the new card content visible
+            }, 700); // Matches the flip animation duration
+        }
+    }, 1500); // Delay to show feedback message
+  }, [currentCard, feedback, onUpdateCard, sessionQueue]);
   
   const playAudio = useCallback((e?: React.MouseEvent) => {
     e?.stopPropagation(); // Prevent card from flipping when clicking audio button
@@ -248,7 +253,7 @@ const StudySession: React.FC<StudySessionProps> = ({ deck, cardsToStudy, onUpdat
             <div 
             onClick={handleCardClick}
             className={`card-flipper bg-slate-800 rounded-lg shadow-2xl min-h-[350px] relative border-4 ${!showAnswer ? 'cursor-pointer' : ''} ${getFeedbackBorderColor(feedback)}`}
-            style={{ transformStyle: 'preserve-3d', transform: showAnswer ? 'rotateY(180deg)' : 'rotateY(0deg)'}}
+            style={{ transformStyle: 'preserve-3d', transform: showAnswer ? 'rotateX(180deg)' : 'rotateX(0deg)'}}
             >
                 {/* Front of Card */}
                 <div className="absolute inset-0 w-full h-full p-8 backface-hidden flex flex-col">
@@ -278,7 +283,7 @@ const StudySession: React.FC<StudySessionProps> = ({ deck, cardsToStudy, onUpdat
                 </div>
 
                 {/* Back of Card */}
-                <div className="absolute inset-0 w-full h-full p-8 backface-hidden flex flex-col" style={{ transform: 'rotateY(180deg)' }}>
+                <div className="absolute inset-0 w-full h-full p-8 backface-hidden flex flex-col" style={{ transform: 'rotateX(180deg)' }}>
                     <div className={`w-full h-full flex flex-col ${contentVisibilityClass}`}>
                         <div className="flex justify-between items-start">
                             <div className="text-slate-400 text-sm">{deck.name}</div>

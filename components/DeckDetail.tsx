@@ -188,8 +188,9 @@ const DeckDetail: React.FC<DeckDetailProps> = ({ deck, cards, onEditCard, onDele
             <button onClick={onBack} className="mb-4 text-cyan-400 hover:text-cyan-300">
                 &larr; Back to Decks
             </button>
-            <div className="flex justify-between items-center flex-wrap gap-4 mb-6 border-b border-slate-700 pb-4">
-                 <div className="flex-1 min-w-0">
+            <div className="space-y-4 mb-6 border-b border-slate-700 pb-4">
+                {/* Title Row */}
+                <div className="flex-1 min-w-0">
                     {isRenaming ? (
                         <form onSubmit={(e) => { e.preventDefault(); handleRename(); }} className="flex items-center gap-2">
                             <input
@@ -205,64 +206,69 @@ const DeckDetail: React.FC<DeckDetailProps> = ({ deck, cards, onEditCard, onDele
                         </form>
                     ) : (
                         <div className="flex items-center gap-3">
-                            <h1 className="text-4xl font-bold tracking-tight truncate" title={deck.name}>{deck.name}</h1>
+                            <h1 className="text-4xl font-bold tracking-tight break-words" title={deck.name}>{deck.name}</h1>
                             <button onClick={() => setIsRenaming(true)} className="p-2 text-slate-400 hover:text-cyan-400 hover:bg-slate-700 rounded-full flex-shrink-0"><EditIcon className="w-6 h-6"/></button>
                         </div>
                     )}
-                    <p className="text-lg font-medium text-slate-400 mt-1">
+                </div>
+
+                {/* Actions and Stats Row */}
+                <div className="flex justify-between items-center flex-wrap gap-4">
+                    <p className="text-lg font-medium text-slate-400">
                         {dueCount > 0 && ( <> <span className="font-semibold text-cyan-400">{dueCount} due</span> <span className="text-slate-500 mx-1">/</span> </>)}
                         {cards.length} total
                     </p>
-                </div>
-                <div className="flex items-center gap-2 flex-wrap justify-end">
-                    {isSelectionMode ? (
-                        <button onClick={handleCancelSelection} className="px-4 py-2 bg-slate-600 rounded-md hover:bg-slate-500 font-semibold">Cancel</button>
-                    ) : (
-                        <>
-                            <button
-                                onClick={() => onStartSpelling(deck)}
-                                disabled={!canSpell}
-                                title={!canSpell ? "Add at least 1 card to practice spelling" : "Practice your spelling"}
-                                className="px-4 py-2 bg-amber-600 text-white font-semibold rounded-md hover:bg-amber-500 transition-colors disabled:bg-slate-600 disabled:cursor-not-allowed"
-                            >
-                                Spell
-                            </button>
-                             <button
-                                onClick={() => onStartPractice(deck)}
-                                disabled={!canPractice}
-                                title={!canPractice ? "Add at least 1 card to practice" : "Practice with exercises"}
-                                className="px-4 py-2 bg-purple-600 text-white font-semibold rounded-md hover:bg-purple-500 transition-colors disabled:bg-slate-600 disabled:cursor-not-allowed"
-                            >
-                                Practice
-                            </button>
-                             <button
-                                onClick={() => onStartStudy(deck)}
-                                disabled={dueCount === 0}
-                                className="px-4 py-2 bg-cyan-600 text-white font-semibold rounded-md hover:bg-cyan-500 transition-colors disabled:bg-slate-600 disabled:cursor-not-allowed"
-                            >
-                                Study Now
-                            </button>
-                            
-                            <div className="w-px h-6 bg-slate-600 mx-1"></div>
-                            
-                            <button
-                                onClick={handleReset}
-                                disabled={cards.length === 0}
-                                className="px-4 py-2 bg-orange-700 text-white rounded-md hover:bg-orange-600 transition-colors flex items-center font-semibold disabled:bg-slate-600 disabled:cursor-not-allowed"
-                                title="Reset all card progress for this deck"
-                            >
-                                <RefreshIcon className="w-5 h-5 mr-2" />
-                                Reset Progress
-                            </button>
+                    <div className="flex items-center gap-2 flex-wrap justify-end">
+                        {isSelectionMode ? (
+                            <button onClick={handleCancelSelection} className="px-4 py-2 bg-slate-600 rounded-md hover:bg-slate-500 font-semibold">Cancel</button>
+                        ) : (
+                            <>
+                                <button
+                                    onClick={() => onStartSpelling(deck)}
+                                    disabled={!canSpell}
+                                    title={!canSpell ? "Add at least 1 card to practice spelling" : "Practice your spelling"}
+                                    className="px-4 py-2 bg-amber-600 text-white font-semibold rounded-md hover:bg-amber-500 transition-colors disabled:bg-slate-600 disabled:cursor-not-allowed"
+                                >
+                                    Spell
+                                </button>
+                                 <button
+                                    onClick={() => onStartPractice(deck)}
+                                    disabled={!canPractice}
+                                    title={!canPractice ? "Add at least 1 card to practice" : "Practice with exercises"}
+                                    className="px-4 py-2 bg-purple-600 text-white font-semibold rounded-md hover:bg-purple-500 transition-colors disabled:bg-slate-600 disabled:cursor-not-allowed"
+                                >
+                                    Practice
+                                </button>
+                                 <button
+                                    onClick={() => onStartStudy(deck)}
+                                    disabled={dueCount === 0}
+                                    className="px-4 py-2 bg-cyan-600 text-white font-semibold rounded-md hover:bg-cyan-500 transition-colors disabled:bg-slate-600 disabled:cursor-not-allowed"
+                                >
+                                    Study Now
+                                </button>
+                                
+                                <div className="w-px h-6 bg-slate-600 mx-1"></div>
+                                
+                                <button
+                                    onClick={handleReset}
+                                    disabled={cards.length === 0}
+                                    className="px-4 py-2 bg-orange-700 text-white rounded-md hover:bg-orange-600 transition-colors flex items-center font-semibold disabled:bg-slate-600 disabled:cursor-not-allowed"
+                                    title="Reset all card progress for this deck"
+                                >
+                                    <RefreshIcon className="w-5 h-5 mr-2" />
+                                    Reset Progress
+                                </button>
 
-                            <button onClick={() => setIsSelectionMode(true)} disabled={cards.length === 0} className="px-4 py-2 bg-slate-700 rounded-md hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed">Select Cards</button>
-                             <button onClick={() => onAddCard(deck)} className="px-4 py-2 bg-cyan-600 rounded-md hover:bg-cyan-500 flex items-center font-semibold">
-                                <PlusIcon className="w-6 h-6 mr-2" /> New Card
-                            </button>
-                        </>
-                    )}
+                                <button onClick={() => setIsSelectionMode(true)} disabled={cards.length === 0} className="px-4 py-2 bg-slate-700 rounded-md hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed">Select Cards</button>
+                                 <button onClick={() => onAddCard(deck)} className="px-4 py-2 bg-cyan-600 rounded-md hover:bg-cyan-500 flex items-center font-semibold">
+                                    <PlusIcon className="w-6 h-6 mr-2" /> New Card
+                                </button>
+                            </>
+                        )}
+                    </div>
                 </div>
             </div>
+
 
             {isSelectionMode && (
                 <div className="flex justify-between items-center bg-slate-800 p-2 rounded-md mb-4 border border-slate-700 shadow-lg">
