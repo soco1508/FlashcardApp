@@ -14,7 +14,7 @@ const QUESTION_TYPES: { id: ('mcq' | 'short_answer'), label: string }[] = [
     { id: 'short_answer', label: 'Written' },
 ];
 
-const ClassicTestConfig: React.FC<ClassicTestConfigProps> = ({ decks, cards, onStartTest, onCancel }) => {
+const ClassicTestConfig1: React.FC<ClassicTestConfigProps> = ({ decks, cards, onStartTest, onCancel }) => {
     const [selectedDeckIds, setSelectedDeckIds] = useState<string[]>(decks.map(d => d.id));
     const [questionCount, setQuestionCount] = useState<number>(10);
     const [questionTypes, setQuestionTypes] = useState<('mcq' | 'short_answer')[]>(['mcq', 'short_answer']);
@@ -165,4 +165,4 @@ const ClassicTestConfig: React.FC<ClassicTestConfigProps> = ({ decks, cards, onS
     );
 };
 
-export default ClassicTestConfig;
+export default ClassicTestConfig1;
